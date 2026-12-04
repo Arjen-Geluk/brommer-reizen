@@ -57,6 +57,7 @@ li .rij{display:flex;align-items:center;gap:8px}
 li label{flex:1;display:flex;gap:10px;align-items:center;cursor:pointer;min-width:0}
 li input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);flex:none}
 li.done span{text-decoration:line-through;color:var(--muted)}
+li.doen .meta{display:none}
 li .meta{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px 28px}
 .meta select,.meta input{font:inherit;font-size:13px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:2px 4px}
 .meta select{max-width:140px}
@@ -150,6 +151,9 @@ function saveBags(){ try{ localStorage.setItem(KEY + "-tas", JSON.stringify(bagO
 function saveMeta(){ try{ localStorage.setItem(KEY + "-meta", JSON.stringify(meta)); }catch(e){} }
 function esc(s){ return String(s).replace(/[&<>"']/g, ch=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch])); }
 
+// Taken die je moet regelen of doen, geen spullen die je inpakt.
+const DOEN = ["Laatste zaken"];
+function doen(c){ return DOEN.includes(c.n); }
 function totals(list){
   let g = 0, l = 0, n = 0;
   list.forEach(x=>{ const m = meta[x[0]] || {}; if(m.g){ g += +m.g; n++; } if(m.l){ l += +m.l; } });
@@ -173,13 +177,13 @@ function render(){
   state.forEach((c, ci)=>{
     const cDone = c.i.filter(x=>x[1]).length;
     tDone += cDone; tAll += c.i.length;
-    c.i.forEach(x=>every.push(x));
+    if(!doen(c)) c.i.forEach(x=>every.push(x));
     const rows = c.i.map((x, ii)=>{
       const m = meta[x[0]] || {};
       if(filter==="open" && x[1]) return "";
       if(filter==="klaar" && !x[1]) return "";
       if(weerFilter && m.w !== weerFilter) return "";
-      return `<li class="${x[1]?"done":""}">
+      return `<li class="${x[1]?"done":""}${doen(c) ? " doen" : ""}">
         <div class="rij">
           <label><input type="checkbox" data-c="${ci}" data-i="${ii}" ${x[1]?"checked":""}><span>${esc(x[0])}</span></label>
           <button class="del" data-del="${ci}:${ii}" aria-label="Verwijder ${esc(x[0])}">×</button>
@@ -213,7 +217,10 @@ function render(){
 function renderBags(){
   const groups = {}; BAGS.forEach(b=>groups[b] = []);
   const none = [];
-  state.forEach(c=>c.i.forEach(x=>{ const b = bagOf[x[0]]; if(b && groups[b]) groups[b].push(x); else none.push(x); }));
+  state.forEach(c=>{
+    if(doen(c)) return;
+    c.i.forEach(x=>{ const b = bagOf[x[0]]; if(b && groups[b]) groups[b].push(x); else none.push(x); });
+  });
   const row = x=>{
     const m = meta[x[0]] || {};
     const extra = [m.g ? (m.g + " g") : "", m.l ? (m.l + " l") : "", m.w ? m.w : ""].filter(Boolean).join(" · ");
