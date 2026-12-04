@@ -162,12 +162,15 @@ const DOEN = ["Laatste zaken"];
 const KOPEN = ["Kopen/regelen"];
 // Taken uit Laatste zaken krijgen nooit een plek. Items uit Kopen/regelen krijgen pas een plek als ze zijn afgevinkt (gekocht).
 function doen(c, x){ return DOEN.includes(c.n) || (KOPEN.includes(c.n) && !(x && x[1])); }
+// Gewicht wordt in kilo's opgeslagen. Oudere waarden in grammen (veld g) worden omgerekend.
+function kgOf(m){ if(m.kg != null && m.kg !== "") return +m.kg; if(m.g != null && m.g !== "") return +m.g / 1000; return 0; }
+function kgVal(m){ return (m.kg != null && m.kg !== "") ? m.kg : ((m.g != null && m.g !== "") ? +(m.g / 1000).toFixed(3) : ""); }
 function totals(list){
   let g = 0, l = 0, n = 0;
-  list.forEach(x=>{ const m = meta[x[0]] || {}; if(m.g){ g += +m.g; n++; } if(m.l){ l += +m.l; } });
+  list.forEach(x=>{ const m = meta[x[0]] || {}; const kg = kgOf(m); if(kg){ g += kg; n++; } if(m.l){ l += +m.l; } });
   return {g, l, n};
 }
-function fmtGew(t){ return (t.g/1000).toFixed(2).replace(".", ",") + " kg"; }
+function fmtGew(t){ return t.g.toFixed(2).replace(".", ",") + " kg"; }
 function fmtVol(t){ return t.l.toFixed(1).replace(".", ",") + " l"; }
 
 function bagOpts(name){
@@ -206,7 +209,7 @@ function render(){
         </div>
         <div class="meta">
           <select class="bagsel" data-bag="${esc(x[0])}" aria-label="Plek">${bagOpts(x[0])}</select>
-          <input type="number" class="mg" data-g="${esc(x[0])}" min="0" step="10" placeholder="gram" value="${m.g ?? ""}" aria-label="Gewicht in gram">
+          <input type="number" class="mg" data-g="${esc(x[0])}" min="0" step="0.1" placeholder="kg" value="${kgVal(m)}" aria-label="Gewicht in kilo">
           <input type="number" class="ml" data-l="${esc(x[0])}" min="0" step="0.1" placeholder="liter" value="${m.l ?? ""}" aria-label="Volume in liter">
           <select class="wsel" data-wn="${esc(x[0])}" aria-label="Weer">${weerOpts(x[0])}</select>
           <select class="rsel" data-rn="${esc(x[0])}" aria-label="Reis">${reisOpts(x[0])}</select>
@@ -239,7 +242,8 @@ function renderBags(){
   });
   const row = x=>{
     const m = meta[x[0]] || {};
-    const extra = [m.g ? (m.g + " g") : "", m.l ? (m.l + " l") : "", m.w ? m.w : ""].filter(Boolean).join(" · ");
+    const kg = kgOf(m);
+    const extra = [kg ? (kg.toString().replace(".", ",") + " kg") : "", m.l ? (m.l + " l") : "", m.w ? m.w : ""].filter(Boolean).join(" · ");
     return `<li class="${x[1]?"done":""}"><div class="rij"><span>${esc(x[0])}</span>${extra ? `<span class="cnt">${esc(extra)}</span>` : ""}</div></li>`;
   };
   let html = "";
@@ -259,7 +263,7 @@ catsEl.addEventListener("change", e=>{
   if(t.matches("select.bagsel")){ const k = t.dataset.bag; if(t.value) bagOf[k] = t.value; else delete bagOf[k]; saveBags(); return; }
   if(t.matches("select.rsel")){ setMeta(t.dataset.rn, "r", t.value); render(); return; }
   if(t.matches("select.wsel")){ setMeta(t.dataset.wn, "w", t.value); render(); return; }
-  if(t.matches("input.mg")){ setMeta(t.dataset.g, "g", t.value); render(); return; }
+  if(t.matches("input.mg")){ setMeta(t.dataset.g, "kg", t.value); render(); return; }
   if(t.matches("input.ml")){ setMeta(t.dataset.l, "l", t.value); render(); return; }
   if(t.matches("input[type=checkbox]")){
     state[+t.dataset.c].i[+t.dataset.i][1] = t.checked ? 1 : 0;
@@ -268,7 +272,8 @@ catsEl.addEventListener("change", e=>{
 });
 function setMeta(name, key, value){
   const m = meta[name] || {};
-  if(value === "" || value === null) delete m[key]; else m[key] = (key === "g" || key === "l") ? Number(value) : value;
+  if(key === "kg") delete m.g; // overschrijft de oude waarde in grammen
+  if(value === "" || value === null) delete m[key]; else m[key] = (key === "kg" || key === "l") ? Number(value) : value;
   if(Object.keys(m).length) meta[name] = m; else delete meta[name];
   saveMeta();
 }
