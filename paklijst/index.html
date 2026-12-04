@@ -94,6 +94,12 @@ footer a{color:var(--accent)}
       <button id="copy">Kopieer open items</button>
       <button id="reset" class="warn">Herstel standaard</button>
     </div>
+    <div class="tools reis">
+      <span class="lbl">Reis:</span>
+      <button data-r="" class="on">Beide</button>
+      <button data-r="kort">Kort</button>
+      <button data-r="lang">Lang</button>
+    </div>
     <div class="tools weer">
       <span class="lbl">Alleen bij:</span>
       <button data-w="regen">Regen</button>
@@ -134,7 +140,7 @@ const DEFAULT = [
 const BAGS = ["Zijtas rechts", "Zijtas links", "Topkoffer", "Rode tasje", "Stuurtas", "Toolrol", "Bidonhouder rechts", "Bidonhouder links"];
 const WEER = [["", "Altijd"], ["regen", "Regen"], ["koud", "Koud"], ["warm", "Warm"]];
 const KEYS_OK = (x)=>Array.isArray(x)&&x.every(c=>c&&typeof c.n==="string"&&Array.isArray(c.i));
-let state, filter = "alles", weerFilter = "", closed = new Set(), resetArmed = false;
+let state, filter = "alles", weerFilter = "", reisFilter = "", closed = new Set(), resetArmed = false;
 let bagOf = {}, meta = {};
 
 function readJSON(k, fallback){
@@ -167,6 +173,13 @@ function fmtVol(t){ return t.l.toFixed(1).replace(".", ",") + " l"; }
 function bagOpts(name){
   return `<option value="">plek…</option>` + BAGS.map(b=>`<option value="${esc(b)}" ${bagOf[name]===b?"selected":""}>${esc(b)}</option>`).join("");
 }
+const REIS = [["", "Altijd"], ["kort", "Alleen korte reis"], ["lang", "Alleen lange reis"]];
+// Item hoort bij de gekozen reis (kort of lang), of er is geen reis gekozen.
+function zichtbaar(x){ const m = meta[x[0]] || {}; return !(reisFilter && m.r && m.r !== reisFilter); }
+function reisOpts(name){
+  const r = (meta[name] || {}).r || "";
+  return REIS.map(([v, lbl])=>`<option value="${v}" ${r===v?"selected":""}>${lbl}</option>`).join("");
+}
 function weerOpts(name){
   const w = (meta[name] || {}).w || "";
   return WEER.map(([v, lbl])=>`<option value="${v}" ${w===v?"selected":""}>${lbl}</option>`).join("");
@@ -179,12 +192,13 @@ function render(){
   state.forEach((c, ci)=>{
     const cDone = c.i.filter(x=>x[1]).length;
     tDone += cDone; tAll += c.i.length;
-    c.i.forEach(x=>{ if(!doen(c, x)) every.push(x); });
+    c.i.forEach(x=>{ if(!doen(c, x) && zichtbaar(x)) every.push(x); });
     const rows = c.i.map((x, ii)=>{
       const m = meta[x[0]] || {};
       if(filter==="open" && x[1]) return "";
       if(filter==="klaar" && !x[1]) return "";
       if(weerFilter && m.w !== weerFilter) return "";
+      if(!zichtbaar(x)) return "";
       return `<li class="${x[1]?"done":""}${doen(c, x) ? " doen" : ""}">
         <div class="rij">
           <label><input type="checkbox" data-c="${ci}" data-i="${ii}" ${x[1]?"checked":""}><span>${esc(x[0])}</span></label>
@@ -195,6 +209,7 @@ function render(){
           <input type="number" class="mg" data-g="${esc(x[0])}" min="0" step="10" placeholder="gram" value="${m.g ?? ""}" aria-label="Gewicht in gram">
           <input type="number" class="ml" data-l="${esc(x[0])}" min="0" step="0.1" placeholder="liter" value="${m.l ?? ""}" aria-label="Volume in liter">
           <select class="wsel" data-wn="${esc(x[0])}" aria-label="Weer">${weerOpts(x[0])}</select>
+          <select class="rsel" data-rn="${esc(x[0])}" aria-label="Reis">${reisOpts(x[0])}</select>
         </div>
       </li>`;
     }).join("");
@@ -220,7 +235,7 @@ function renderBags(){
   const groups = {}; BAGS.forEach(b=>groups[b] = []);
   const none = [];
   state.forEach(c=>{
-    c.i.forEach(x=>{ if(doen(c, x)) return; const b = bagOf[x[0]]; if(b && groups[b]) groups[b].push(x); else none.push(x); });
+    c.i.forEach(x=>{ if(doen(c, x) || !zichtbaar(x)) return; const b = bagOf[x[0]]; if(b && groups[b]) groups[b].push(x); else none.push(x); });
   });
   const row = x=>{
     const m = meta[x[0]] || {};
@@ -242,6 +257,7 @@ const catsEl = document.getElementById("cats");
 catsEl.addEventListener("change", e=>{
   const t = e.target;
   if(t.matches("select.bagsel")){ const k = t.dataset.bag; if(t.value) bagOf[k] = t.value; else delete bagOf[k]; saveBags(); return; }
+  if(t.matches("select.rsel")){ setMeta(t.dataset.rn, "r", t.value); render(); return; }
   if(t.matches("select.wsel")){ setMeta(t.dataset.wn, "w", t.value); render(); return; }
   if(t.matches("input.mg")){ setMeta(t.dataset.g, "g", t.value); render(); return; }
   if(t.matches("input.ml")){ setMeta(t.dataset.l, "l", t.value); render(); return; }
@@ -252,7 +268,7 @@ catsEl.addEventListener("change", e=>{
 });
 function setMeta(name, key, value){
   const m = meta[name] || {};
-  if(value === "" || value === null) delete m[key]; else m[key] = key === "w" ? value : Number(value);
+  if(value === "" || value === null) delete m[key]; else m[key] = (key === "g" || key === "l") ? Number(value) : value;
   if(Object.keys(m).length) meta[name] = m; else delete meta[name];
   saveMeta();
 }
@@ -294,6 +310,15 @@ document.querySelectorAll("[data-w]").forEach(btn=>{
   });
 });
 
+document.querySelectorAll("[data-r]").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    reisFilter = btn.dataset.r;
+    try{ localStorage.setItem(KEY + "-reis", reisFilter); }catch(e){}
+    document.querySelectorAll("[data-r]").forEach(x=>x.classList.toggle("on", x===btn));
+    render();
+  });
+});
+
 document.getElementById("copy").addEventListener("click", ()=>{
   const lines = ["Nog te doen (paklijst brommer):"];
   state.forEach(c=>{
@@ -328,6 +353,8 @@ resetBtn.addEventListener("click", ()=>{
 state = load();
 bagOf = readJSON(KEY + "-tas", {});
 meta = readJSON(KEY + "-meta", {});
+try{ reisFilter = localStorage.getItem(KEY + "-reis") || ""; }catch(e){ reisFilter = ""; }
+document.querySelectorAll("[data-r]").forEach(b=>b.classList.toggle("on", b.dataset.r === reisFilter));
 render();
 
 if("serviceWorker" in navigator){
