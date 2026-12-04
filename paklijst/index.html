@@ -157,10 +157,9 @@ function saveMeta(){ try{ localStorage.setItem(KEY + "-meta", JSON.stringify(met
 function esc(s){ return String(s).replace(/[&<>"']/g, ch=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch])); }
 
 // Taken die je moet regelen of doen, geen spullen die je inpakt.
-const DOEN = ["Laatste zaken"];
-const KOPEN = ["Kopen/regelen"];
-// Taken uit Laatste zaken krijgen nooit een plek. Items uit Kopen/regelen krijgen pas een plek als ze zijn afgevinkt (gekocht).
-function doen(c, x){ return DOEN.includes(c.n) || (KOPEN.includes(c.n) && !(x && x[1])); }
+// Taken en aankopen krijgen geen plek, gewicht, volume of weer. Ze tellen niet mee in de totalen.
+const DOEN = ["Laatste zaken", "Kopen/regelen"];
+function doen(c){ return DOEN.includes(c.n); }
 // Gewicht wordt in kilo's opgeslagen. Oudere waarden in grammen (veld g) worden omgerekend.
 function kgOf(m){ if(m.kg != null && m.kg !== "") return +m.kg; if(m.g != null && m.g !== "") return +m.g / 1000; return 0; }
 function kgVal(m){ return (m.kg != null && m.kg !== "") ? m.kg : ((m.g != null && m.g !== "") ? +(m.g / 1000).toFixed(3) : ""); }
@@ -194,14 +193,14 @@ function render(){
   state.forEach((c, ci)=>{
     const cDone = c.i.filter(x=>x[1]).length;
     tDone += cDone; tAll += c.i.length;
-    c.i.forEach(x=>{ if(!doen(c, x) && zichtbaar(x)) every.push(x); });
+    if(!doen(c)) c.i.forEach(x=>{ if(zichtbaar(x)) every.push(x); });
     const rows = c.i.map((x, ii)=>{
       const m = meta[x[0]] || {};
       if(filter==="open" && x[1]) return "";
       if(filter==="klaar" && !x[1]) return "";
       if(weerFilter && m.w !== weerFilter) return "";
       if(!zichtbaar(x)) return "";
-      return `<li class="${x[1]?"done":""}${doen(c, x) ? " doen" : ""}">
+      return `<li class="${x[1]?"done":""}${doen(c) ? " doen" : ""}">
         <div class="rij">
           <label><input type="checkbox" data-c="${ci}" data-i="${ii}" ${x[1]?"checked":""}><span>${esc(x[0])}</span></label>
           <button class="del" data-del="${ci}:${ii}" aria-label="Verwijder ${esc(x[0])}">×</button>
@@ -237,7 +236,8 @@ function renderBags(){
   const groups = {}; BAGS.forEach(b=>groups[b] = []);
   const none = [];
   state.forEach(c=>{
-    c.i.forEach(x=>{ if(doen(c, x) || !zichtbaar(x)) return; const b = bagOf[x[0]]; if(b && groups[b]) groups[b].push(x); else none.push(x); });
+    if(doen(c)) return;
+    c.i.forEach(x=>{ if(!zichtbaar(x)) return; const b = bagOf[x[0]]; if(b && groups[b]) groups[b].push(x); else none.push(x); });
   });
   const row = x=>{
     const m = meta[x[0]] || {};
