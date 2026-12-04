@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brommer-reizen · Arjen Geluk</title>
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#12263F">
+<meta name="description" content="Brommerreizen van Arjen Geluk: voorbereiding, paklijsten en routes.">
+<style>
+/* Huisstijl: design system Navigation (tokens en componenten Kopbalk, Paneel, Kaart) */
+:root{
+  --bg:#f3f6f9; --panel:#ffffff; --ink:#0f2235; --muted:#5b6b7b; --line:#dde4eb; --navy:#0b2545; --navy-ink:#ffffff; --navy-muted:#a9bed3;
+  --accent:#0b4f8a; --accent-ink:#ffffff; --chip:#eaf0f6;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0b1724; --panel:#102233; --ink:#e6edf3; --muted:#93a4b5; --line:#1f3447; --navy:#071523; --navy-ink:#e6edf3; --navy-muted:#8aa1b8;
+  --accent:#5aa7e6; --accent-ink:#06121d; --chip:#16304a;
+}}
+:root[data-theme="dark"]{
+  --bg:#0b1724; --panel:#102233; --ink:#e6edf3; --muted:#93a4b5; --line:#1f3447; --navy:#071523; --navy-ink:#e6edf3; --navy-muted:#8aa1b8;
+  --accent:#5aa7e6; --accent-ink:#06121d; --chip:#16304a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif}
+.binnen,main,footer{max-width:1280px;margin:0 auto;padding:0 16px}
+header{background:var(--navy);color:var(--navy-ink)}
+header .binnen{padding-top:16px;padding-bottom:14px}
+a.terug{display:inline-block;color:var(--navy-muted);text-decoration:none;font-size:13px;margin-bottom:8px}
+a.terug:hover{color:var(--navy-ink)}
+h1{font-size:21px;margin:0;letter-spacing:2px;font-weight:700;text-transform:uppercase;display:inline-block}
+h1 .anker{display:inline-block;width:10px;height:10px;border:2px solid var(--navy-muted);border-radius:50%;margin-right:8px;vertical-align:1px}
+header .sub{color:var(--navy-muted);margin-top:4px}
+.sub{color:var(--muted);font-size:13px}
+.paneel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:16px 0;box-shadow:0 1px 2px rgba(11,37,69,.04)}
+h2{font-size:14px;margin:0 0 8px;font-weight:650;color:var(--accent);text-transform:uppercase;letter-spacing:.5px}
+.kaarten{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:14px}
+a.kaart{display:block;border:1px solid var(--line);border-radius:8px;padding:12px 14px;text-decoration:none;color:var(--ink);transition:border-color .15s ease}
+a.kaart:hover{border-color:var(--accent)}
+a.kaart:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+a.kaart .titel{display:block;font-size:15px;font-weight:650;margin-bottom:2px}
+a.kaart .sub{display:block}
+footer{padding-top:4px;padding-bottom:30px}
+footer a{color:var(--accent)}
+</style>
+</head>
+<body>
+<header>
+  <div class="binnen">
+    <a class="terug" href="https://arjen-geluk.github.io/">← Arjen Geluk</a>
+    <h1><span class="anker"></span>Brommer-reizen</h1>
+    <div class="sub">Voorbereiding, paklijsten en routes van brommerreizen.</div>
+  </div>
+</header>
+<main>
+  <section class="paneel">
+    <h2>Projecten</h2>
+    <div class="kaarten">
+      <a class="kaart" href="paklijst/">
+        <span class="titel">Paklijst</span>
+        <span class="sub">Afvinken en indelen per plek op de brommer, met een overzicht van open items.</span>
+      </a>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="binnen">
+    <p class="sub">&copy; Arjen Geluk. Werk op deze site is gelicenseerd onder <a href="LICENSE">CC BY-NC-ND 4.0</a>, tenzij anders vermeld.</p>
+  </div>
+</footer>
+</body>
+</html>

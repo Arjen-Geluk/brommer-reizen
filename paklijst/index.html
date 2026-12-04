@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paklijst Brommer · Arjen Geluk</title>
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#12263F">
+<meta name="description" content="Paklijst voor de brommerreis: afvinken, indelen per plek op de brommer en open items kopi&euml;ren.">
+<style>
+/* Huisstijl: design system Navigation (tokens en componenten Kopbalk, Paneel, Knop, Veld) */
+:root{
+  --bg:#f3f6f9; --panel:#ffffff; --ink:#0f2235; --muted:#5b6b7b; --line:#dde4eb; --navy:#0b2545; --navy-ink:#ffffff; --navy-muted:#a9bed3;
+  --accent:#0b4f8a; --accent-ink:#ffffff; --chip:#eaf0f6;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0b1724; --panel:#102233; --ink:#e6edf3; --muted:#93a4b5; --line:#1f3447; --navy:#071523; --navy-ink:#e6edf3; --navy-muted:#8aa1b8;
+  --accent:#5aa7e6; --accent-ink:#06121d; --chip:#16304a;
+}}
+:root[data-theme="dark"]{
+  --bg:#0b1724; --panel:#102233; --ink:#e6edf3; --muted:#93a4b5; --line:#1f3447; --navy:#071523; --navy-ink:#e6edf3; --navy-muted:#8aa1b8;
+  --accent:#5aa7e6; --accent-ink:#06121d; --chip:#16304a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif}
+.binnen,main,footer{max-width:760px;margin:0 auto;padding:0 16px}
+header{background:var(--navy);color:var(--navy-ink)}
+header .binnen{padding-top:16px;padding-bottom:14px}
+h1{font-size:21px;margin:0;letter-spacing:2px;font-weight:700;text-transform:uppercase;display:inline-block}
+h1 .anker{display:inline-block;width:10px;height:10px;border:2px solid var(--navy-muted);border-radius:50%;margin-right:8px;vertical-align:1px}
+header .sub{color:var(--navy-muted);margin-top:4px;font-size:13px}
+a.terug{display:inline-block;color:var(--navy-muted);text-decoration:none;font-size:13px;margin-bottom:8px}
+a.terug:hover{color:var(--navy-ink)}
+.sub{color:var(--muted);font-size:13px}
+.paneel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:16px 0;box-shadow:0 1px 2px rgba(11,37,69,.04)}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.tot{display:flex;justify-content:space-between;margin:8px 0 4px;font-weight:600}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+button{font:inherit;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:6px 11px;cursor:pointer}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button.warn{color:#a33a2b}
+.cat{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:10px;overflow:hidden}
+.cat summary{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;cursor:pointer;font-weight:650;list-style:none;color:var(--accent);text-transform:uppercase;letter-spacing:.5px;font-size:14px}
+.cat summary::-webkit-details-marker{display:none}
+.cnt{font-weight:500;color:var(--muted);font-size:13px;text-transform:none;letter-spacing:0}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;gap:8px;padding:6px 14px;border-top:1px solid var(--line)}
+li label{flex:1;display:flex;gap:10px;align-items:center;cursor:pointer;min-width:0}
+li input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);flex:none}
+li.done span{text-decoration:line-through;color:var(--muted)}
+.bagsel{font:inherit;font-size:13px;max-width:130px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:2px}
+.del{border:none;background:none;color:var(--muted);font-size:18px;padding:0 4px;line-height:1}
+form.add{display:flex;gap:6px;padding:8px 14px;border-top:1px solid var(--line)}
+form.add input{flex:1;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.panel-txt{display:none}
+.panel-txt.show{display:block}
+textarea{width:100%;min-height:180px;font:13px/1.4 ui-monospace,Menlo,monospace;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}
+.msg{color:var(--muted);font-size:13px;margin:4px 0}
+footer{padding-top:4px;padding-bottom:30px}
+footer a{color:var(--accent)}
+</style>
+</head>
+<body>
+<header>
+  <div class="binnen">
+    <a class="terug" href="../">← Brommer-reizen</a>
+    <h1><span class="anker"></span>Paklijst Brommer</h1>
+    <div class="sub">Afvinken, indelen per plek en open items kopiëren. Je voortgang blijft in deze browser bewaard.</div>
+  </div>
+</header>
+<main>
+  <section class="paneel">
+    <div class="bar"><i id="bar"></i></div>
+    <div class="tot"><span id="tot"></span><span id="pct"></span></div>
+    <div class="tools">
+      <button data-f="alles" class="on">Alles</button>
+      <button data-f="open">Nog open</button>
+      <button data-f="klaar">Klaar</button>
+      <button data-f="tassen">Per plek</button>
+      <button id="copy">Kopieer open items</button>
+      <button id="reset" class="warn">Herstel standaard</button>
+    </div>
+    <div class="panel-txt" id="panel">
+      <textarea id="txt" readonly></textarea>
+      <p class="msg" id="msg"></p>
+    </div>
+  </section>
+
+  <div id="cats"></div>
+
+  <p class="sub">Bivakzones: <a href="https://booking.camping.care/bivakzones" rel="noopener">booking.camping.care/bivakzones</a></p>
+</main>
+<footer>
+  <div class="binnen">
+    <p class="sub">&copy; Arjen Geluk. Werk op deze site is gelicenseerd onder <a href="../LICENSE">CC BY-NC-ND 4.0</a>, tenzij anders vermeld.</p>
+  </div>
+</footer>
+
+<script>
+const KEY = "paklijst-brommer-v1";
+const DEFAULT = [
+ {n:"Laatste zaken", i:[["Banden oppompen",1],["Olie bijvullen",1],["Ketting smeren",1],["Tanken",0],["Eten kopen",1],["Kist bevestiging",1],["Spiegels stellen/vast",0],["Plaatje voor standaard",1],["Dopjes tentstok",0],["Schotjes kist",1],["Haar knippen",1],["Rek vastzetten",1],["Plasticje zadel",1],["Gat boren slot",1],["Extra haringen",1]]},
+ {n:"Kopen/regelen", i:[["Decathlon: Gastank",1],["Decathlon: Zaklamp hoofd",1],["Decathlon: Dagrugzak",1],["Decathlon: Inlegzooltjes",1],["Bever: Musketon haakjes cv",0],["Bever: Inlegzooltjes",1],["Sticker Nederland",0]]},
+ {n:"Slapen", i:[["Tent 2pers",1],["Knijpers",1],["Touwtjes",1],["Matje",1],["Slaapzak",1],["Stoel?",0],["Slaapzakhoes",1],["Zeiltje (2x)",1],["Thermogoed",0]]},
+ {n:"Koken", i:[["Jetboil + potsupport",1],["Windscherm",1],["Bidon (2x)",1],["Pan oranje",1],["Wok/koekepan",1],["Bord",1],["Rode Opinel",1],["Spork",1],["Beker rvs",1],["Aansteker",1],["Koffiefilter",1],["Bakjes",0],["Zakjes",1],["Afwasmiddel",1],["Schuurspons",1],["Poetsdoek",1]]},
+ {n:"Voorraad", i:[["Koffie",1],["Thee",1],["Brood/krentebollen",1],["Rijst",0],["Noedels",1],["Olie",1],["Peper/zout pot",1],["Smeerbeleg",0],["Pindakaas",1]]},
+ {n:"Kleding", i:[["Regenbroek/Musto broek",0],["Merlin jas",0],["Voering Merlin jas",1],["Lange mouwen zweetshirt",1],["Blauwe colletje",1],["Handschoenen",1],["Broek (2x)",1],["Korte broek",1],["Zwembroek",1],["Onderbroek (3x)",1],["Sokken (9x)",1],["Schoenen (1x)",0],["Slippers/reserve",0],["Sweater",1],["Vuilzak",0]]},
+ {n:"Verzorging", i:[["Leesbril",1],["Toilettas groen",1],["Tandenborstel",1],["Tandpasta",1],["Scheerzeep + mes",1],["Zeep",1],["Aspirine",1],["Pillen",1],["Pleisters",1],["WC-rol",1],["Zakdoekjes",1],["Tandenstokers",1],["Handdoek",1],["Washand",1],["Oorpurk",1],["Douchetas",1]]},
+ {n:"Spul/tools", i:[["Kaart Engeland",1],["Spanbandjes",0],["Spin elastiek",1],["Stuurtasje",0],["Standaardplankje",1],["Zeiltje buddyseat",1],["Elastiekjes",0],["Helmvastzetkabeltje",1],["Zaklamp hoofd",1],["Powerbank",1],["USB-C kabel",1],["iPhone kabel",1],["Telefoon regenhoes",1],["Stuur BT bediening",0],["Cijferslot kist",1]]},
+ {n:"Brommertools", i:[["Reserve sleutels",1],["Slot",0],["Toolrol met",0],["Grijs zakje",0],["Klepstelsleutel + voelers",1],["Bougiesleutel + voelers",1],["Ratel + doppen + handvat",1],["Plakset + vulcilinder",1],["Reserve zekeringen",1],["Reserve diode",1],["Reserve schakel",1],["Reserve bougie",1],["Reserve uitlaatpakking",1],["OBD2 dongle",1],["Handschoentjes",1],["Voltmeter",1],["Kettingvet",1],["Bandenspanningmeter",0],["Doekjes/zeiltje",0],["Tandwiel 13, 14, 15",1],["Steeksleutel 7,8,9,10,13,17,19",1],["Zakje reservemateriaal",1]]},
+ {n:"Persoonlijk", i:[["Rode tasje",0],["ID-kaart",0],["Mapje/zakje",1],["Rijbewijs",1],["Kenteken",1],["Groene kaart",1],["Paspoort",1]]}
+];
+
+const BAGS = ["Zijtas rechts", "Zijtas links", "Topkoffer", "Rode tasje", "Stuurtas", "Toolrol", "Bidonhouder rechts", "Bidonhouder links"];
+const KEYS_OK = (x)=>Array.isArray(x)&&x.every(c=>c&&typeof c.n==="string"&&Array.isArray(c.i));
+let state, filter = "alles", closed = new Set(), resetArmed = false;
+let bagOf = {};
+
+function load(){
+  try{ const s = localStorage.getItem(KEY); if(s){ const p = JSON.parse(s); if(KEYS_OK(p)) return p; } }catch(e){}
+  return JSON.parse(JSON.stringify(DEFAULT));
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+function esc(s){ return String(s).replace(/[&<>"']/g, ch=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch])); }
+
+function render(){
+  if(filter === "tassen"){ renderBags(); return; }
+  let tDone = 0, tAll = 0, html = "";
+  state.forEach((c, ci)=>{
+    const cDone = c.i.filter(x=>x[1]).length;
+    tDone += cDone; tAll += c.i.length;
+    const rows = c.i.map((x, ii)=>{
+      if(filter==="open" && x[1]) return "";
+      if(filter==="klaar" && !x[1]) return "";
+      return `<li class="${x[1]?"done":""}">
+        <label><input type="checkbox" data-c="${ci}" data-i="${ii}" ${x[1]?"checked":""}><span>${esc(x[0])}</span></label>
+        <select class="bagsel" data-bag="${esc(x[0])}">${bagOpts(x[0])}</select><button class="del" data-del="${ci}:${ii}" aria-label="Verwijder ${esc(x[0])}">×</button></li>`;
+    }).join("");
+    const open = !closed.has(ci) ? "open" : "";
+    html += `<details class="cat" data-cat="${ci}" ${open}>
+      <summary><span>${esc(c.n)}</span><span class="cnt">${cDone}/${c.i.length}</span></summary>
+      <ul>${rows}</ul>
+      <form class="add" data-add="${ci}"><input name="t" placeholder="Nieuw item toevoegen" autocomplete="off"><button type="submit">+</button></form>
+    </details>`;
+  });
+  document.getElementById("cats").innerHTML = html;
+  const pct = tAll ? Math.round(tDone / tAll * 100) : 0;
+  document.getElementById("bar").style.width = pct + "%";
+  document.getElementById("tot").textContent = `${tDone} van ${tAll} klaar`;
+  document.getElementById("pct").textContent = pct + "%";
+}
+
+function saveBags(){ try{ localStorage.setItem(KEY + "-tas", JSON.stringify(bagOf)); }catch(e){} }
+function bagOpts(name){
+  return `<option value="">plek…</option>` + BAGS.map(b=>`<option value="${esc(b)}" ${bagOf[name]===b?"selected":""}>${esc(b)}</option>`).join("");
+}
+function renderBags(){
+  const groups = {}; BAGS.forEach(b=>groups[b] = []);
+  const none = [];
+  state.forEach(c=>c.i.forEach(x=>{ const b = bagOf[x[0]]; if(b && groups[b]) groups[b].push(x); else none.push(x); }));
+  const row = x=>`<li class="${x[1]?"done":""}"><span>${esc(x[0])}</span></li>`;
+  let html = "";
+  BAGS.forEach(b=>{
+    html += `<details class="cat" open><summary><span>${esc(b)}</span><span class="cnt">${groups[b].length} items</span></summary><ul>${groups[b].map(row).join("") || '<li><span class="cnt">Leeg</span></li>'}</ul></details>`;
+  });
+  html += `<details class="cat" open><summary><span>Nog niet ingedeeld</span><span class="cnt">${none.length} items</span></summary><ul>${none.map(row).join("") || '<li><span class="cnt">Alles ingedeeld</span></li>'}</ul></details>`;
+  document.getElementById("cats").innerHTML = html;
+}
+
+const catsEl = document.getElementById("cats");
+catsEl.addEventListener("change", e=>{
+  const t = e.target;
+  if(t.matches("select.bagsel")){ const k = t.dataset.bag; if(t.value) bagOf[k] = t.value; else delete bagOf[k]; saveBags(); return; }
+  if(t.matches("input[type=checkbox]")){
+    state[+t.dataset.c].i[+t.dataset.i][1] = t.checked ? 1 : 0;
+    save(); render();
+  }
+});
+catsEl.addEventListener("click", e=>{
+  const b = e.target.closest("button.del");
+  if(!b) return;
+  const [c, i] = b.dataset.del.split(":").map(Number);
+  state[c].i.splice(i, 1);
+  save(); render();
+});
+catsEl.addEventListener("submit", e=>{
+  e.preventDefault();
+  const f = e.target;
+  const t = f.t.value.trim();
+  if(!t) return;
+  state[+f.dataset.add].i.push([t, 0]);
+  save(); render();
+});
+catsEl.addEventListener("toggle", e=>{
+  const d = e.target;
+  if(!d.dataset || d.dataset.cat === undefined) return;
+  const ci = +d.dataset.cat;
+  if(d.open) closed.delete(ci); else closed.add(ci);
+}, true);
+
+document.querySelectorAll("[data-f]").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    filter = btn.dataset.f;
+    document.querySelectorAll("[data-f]").forEach(x=>x.classList.toggle("on", x===btn));
+    render();
+  });
+});
+
+document.getElementById("copy").addEventListener("click", ()=>{
+  const lines = ["Nog te doen (paklijst brommer):"];
+  state.forEach(c=>{
+    const open = c.i.filter(x=>!x[1]);
+    if(open.length){ lines.push("", c.n + ":"); open.forEach(x=>lines.push("- " + x[0])); }
+  });
+  const txt = lines.join("\n");
+  const ta = document.getElementById("txt");
+  ta.value = txt;
+  document.getElementById("panel").classList.add("show");
+  const msg = document.getElementById("msg");
+  const fallback = ()=>{ ta.select(); msg.textContent = "Selecteer de tekst hierboven en kopieer hem handmatig."; };
+  try{
+    navigator.clipboard.writeText(txt).then(()=>{ msg.textContent = "Gekopieerd."; }).catch(fallback);
+  }catch(e){ fallback(); }
+});
+
+const resetBtn = document.getElementById("reset");
+resetBtn.addEventListener("click", ()=>{
+  if(!resetArmed){
+    resetArmed = true;
+    resetBtn.textContent = "Zeker weten? Klik nogmaals";
+    setTimeout(()=>{ resetArmed = false; resetBtn.textContent = "Herstel standaard"; }, 4000);
+    return;
+  }
+  resetArmed = false;
+  resetBtn.textContent = "Herstel standaard";
+  state = JSON.parse(JSON.stringify(DEFAULT));
+  save(); render();
+});
+
+state = load();
+try{ bagOf = JSON.parse(localStorage.getItem(KEY + "-tas") || "{}") || {}; }catch(e){ bagOf = {}; }
+render();
+</script>
+</body>
+</html>
